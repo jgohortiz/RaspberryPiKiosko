@@ -74,9 +74,11 @@ Para lograr el objetivo, instalaremos algunos recursos, configuraremos parámetr
   sudo apt full-upgrade
   ```
 
-### Instale las utilidades `wtype` y `ydotool`
+### Instale las utilidades
   ```
   sudo apt install wtype ydotool
+  sudo apt install terminator -y
+  sudo apt install chromium chromium-common chromium-l10n libminizip1t64 libupower-glib3 notification-daemon upower
   ```
 
 ### Configuración necesaria en *Raspberry Pi OS de 64 bits*
@@ -95,7 +97,7 @@ Navegue entre las opciones listadas a continuación y establezca el valor señal
   		- :No
   - **Advanced Options**
   	- Wayland
-  		- :W3 Labwc
+  		- :W2 Labwc
 
 > [!NOTE]
 > Si la opción *Wayland* no aparece en *Advanced Options*, el sistema ya utiliza labwc de forma predeterminada y no es necesario cambiarla.
@@ -118,39 +120,48 @@ Este script inicia Chromium en modo quiosco: el navegador se abre a pantalla com
 
 ### Adicione el siguiente contenido
   ```
-  #!/bin/bash
+#!/bin/bash
 
-  # URL a mostrar. Si existe la variable de entorno URL_KIOSK, se usa su valor;
-  # de lo contrario, se usa la URL predeterminada.
-  URL_KIOSK="${URL_KIOSK:-https://www.youtube.com/watch?v=yul4gq_LrOI}"
+# URL a mostrar. Si existe la variable de entorno URL_KIOSK, se usa su valor;
+# de lo contrario, se usa la URL predeterminada.
+URL_KIOSK="${URL_KIOSK:-https://www.youtube.com/watch?v=yul4gq_LrOI}"
 
-  # Nombre del ejecutable: "chromium" en versiones recientes,
-  # "chromium-browser" en versiones anteriores de Bookworm.
-  CHROMIUM_BIN="$(command -v chromium || command -v chromium-browser)"
+# Nombre del ejecutable: "chromium" en versiones recientes,
+# "chromium-browser" en versiones anteriores de Bookworm.
+CHROMIUM_BIN="$(command -v chromium || command -v chromium-browser)"
 
-  # Cerrar las instancias de Chromium
-  pkill -f chromium
-  sleep 5
+echo "Se ejecutara Chromium"
+echo "$CHROMIUM_BIN"
 
-  # Limpiar el cache de Chromium
-  rm -rf ~/.cache/chromium
-  sleep 5
+# Cerrar las instancias de Chromium
+echo "Cerrar las instancias de Chromium... esperando 5s"
+pkill -x chromium || true
+sleep 5
 
-  # Iniciar Chromium
-  "$CHROMIUM_BIN" "$URL_KIOSK" \
-    --kiosk \
-    --noerrdialogs \
-    --disable-infobars \
-    --disable-session-crashed-bubble \
-    --no-first-run \
-    --password-store=basic \
-    --ozone-platform=wayland \
-    --enable-features=OverlayScrollbar \
-    --start-maximized
+# Limpiar el cache de Chromium
+echo "Limpiar el cache de Chromium... esperado 5s"
+rm -rf ~/.cache/chromium
+sleep 5
+
+# Iniciar Chromium
+"$CHROMIUM_BIN" "$URL_KIOSK" \
+  --kiosk \
+  --noerrdialogs \
+  --disable-infobars \
+  --disable-session-crashed-bubble \
+  --no-first-run \
+  --password-store=basic \
+  --ozone-platform=wayland \
+  --enable-features=OverlayScrollbar \
+  --start-maximized \
+  --autoplay-policy=no-user-gesture-required
+
   ```
 
 ### Otorgue permisos
   ```
+  chown pi:pi /home/pi/wrk_pikiosk_call_chromium.sh
+  ls -l /home/pi/wrk_pikiosk_call_chromium.sh
   chmod +x /home/pi/wrk_pikiosk_call_chromium.sh
   ```
 
